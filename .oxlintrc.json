@@ -3,10 +3,6 @@
   "plugins": ["eslint", "react", "unicorn", "oxc", "typescript", "nextjs"],
   "ignorePatterns": ["node_modules/**", ".next/**", "dist/**", "build/**"],
   "rules": {
-    "correctness": "error",
-    "suspicious": "warn",
-    "style": "warn",
-    "performance": "warn",
     "nextjs/no-html-link-for-pages": "warn",
     "nextjs/no-img-element": "warn",
     "nextjs/google-font-display": "warn",
