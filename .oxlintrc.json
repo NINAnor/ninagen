@@ -1,5 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/refs/tags/oxlint_v1.16.0/npm/oxlint/configuration_schema.json",
   "plugins": ["eslint", "react", "unicorn", "oxc", "typescript", "nextjs"],
-  "ignorePatterns": ["node_modules/**", ".next/**", "dist/**", "build/**"]
+  "ignorePatterns": ["node_modules/**", ".next/**", "dist/**", "build/**"],
+  "rules": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "style": "warn",
+    "performance": "warn",
+    "nextjs/no-html-link-for-pages": "warn",
+    "nextjs/no-img-element": "warn",
+    "nextjs/google-font-display": "warn",
+    "react/no-unescaped-entities": "warn",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn"
+  }
 }
