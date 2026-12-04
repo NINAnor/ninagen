@@ -1,23 +1,5 @@
 {
-  "globals": [],
-  "rules": {
-    "correctness": "error",
-    "suspicious": "warn",
-    "style": "warn",
-    "performance": "warn",
-    "nursery": "off"
-  },
-  "settings": {
-    "jsx-a11y": {
-      "polymorphicComponent": "Component"
-    }
-  },
-  "overrides": [
-    {
-      "files": ["*.test.ts", "*.test.tsx", "*.spec.ts", "*.spec.tsx"],
-      "rules": {
-        "correctness": "error"
-      }
-    }
-  ]
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/refs/tags/oxlint_v1.16.0/npm/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "react", "unicorn", "oxc", "typescript", "nextjs"],
+  "ignorePatterns": ["node_modules/**", ".next/**", "dist/**", "build/**"]
 }
