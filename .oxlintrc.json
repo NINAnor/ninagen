@@ -1,0 +1,23 @@
+{
+  "globals": [],
+  "rules": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "style": "warn",
+    "performance": "warn",
+    "nursery": "off"
+  },
+  "settings": {
+    "jsx-a11y": {
+      "polymorphicComponent": "Component"
+    }
+  },
+  "overrides": [
+    {
+      "files": ["*.test.ts", "*.test.tsx", "*.spec.ts", "*.spec.tsx"],
+      "rules": {
+        "correctness": "error"
+      }
+    }
+  ]
+}

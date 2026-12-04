@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -18,8 +20,16 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "commitizen": "^5.0.1",
+    "cz-conventional-changelog": "^4.0.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "oxlint": "^1.96.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": "oxlint"
   },
   "packageManager": "pnpm@12.8.1"
 }
