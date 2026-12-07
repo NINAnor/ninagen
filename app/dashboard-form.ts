@@ -5,7 +5,8 @@ export const defaultDashboardFilters: DashboardFilterValues = {
   year: "all",
   species: "all",
   sampleType: "all",
-  river: "all",
+  area: "all",
+  location: "all",
   query: "",
 };
 

@@ -1,58 +1,176 @@
-export type AnalysisCounts = {
-  snp: number;
-  str: number;
-  metabarcoding: number;
-};
-
-export type SampleRecord = {
-  id: string;
+export type AvailableSampleRecord = {
+  speciesId: number;
   species: string;
-  sampleType: string;
-  river: string;
-  region: string;
-  year: number;
-  month: number;
-  quantity: number;
-  analyses: AnalysisCounts;
+  speciesCode: string | null;
+  collectionYear: number | null;
+  sampleTypeId: number | null;
+  sampleType: string | null;
+  areaId: number | null;
+  area: string | null;
+  locationId: number | null;
+  location: string | null;
+  riverId: string | null;
+  locationCode: string | null;
+  locationFylke: string | null;
+  sampleCount: number;
 };
 
-export type DashboardTotals = {
-  samples: number;
-  analyses: AnalysisCounts;
-  species: Set<string>;
-  rivers: Set<string>;
+export type AnalysisCountRecord = {
+  executionYear: number;
+  speciesId: number;
+  species: string;
+  speciesCode: string | null;
+  analysisTypeId: number;
+  analysisType: string;
+  sampleTypeId: number | null;
+  sampleType: string | null;
+  areaId: number | null;
+  area: string | null;
+  locationId: number | null;
+  location: string | null;
+  riverId: string | null;
+  locationCode: string | null;
+  locationFylke: string | null;
+  analysisCount: number;
+};
+
+export type AnalysisDateGapRecord = {
+  gapReason: string;
+  speciesId: number;
+  species: string;
+  speciesCode: string | null;
+  analysisTypeId: number;
+  analysisType: string;
+  sampleTypeId: number | null;
+  sampleType: string | null;
+  areaId: number | null;
+  area: string | null;
+  locationId: number | null;
+  location: string | null;
+  riverId: string | null;
+  locationCode: string | null;
+  locationFylke: string | null;
+  unattributedCount: number;
+};
+
+export type DashboardData = {
+  availableSamples: AvailableSampleRecord[];
+  analysisCounts: AnalysisCountRecord[];
+  analysisDateGaps: AnalysisDateGapRecord[];
 };
 
 export type DashboardFilterValues = {
   year: string;
   species: string;
   sampleType: string;
-  river: string;
+  area: string;
+  location: string;
   query: string;
 };
 
-export const numberFormat = new Intl.NumberFormat("en-GB");
-export const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export type DashboardSummary = {
+  samples: number;
+  analyses: number;
+  species: Set<string>;
+  locations: Set<number>;
+};
 
-export function filterSampleRecords(records: SampleRecord[], filters: DashboardFilterValues) {
-  return records.filter((record) => {
-    const matchesYear = filters.year === "all" || record.year === Number(filters.year);
-    const matchesSpecies = filters.species === "all" || record.species === filters.species;
-    const matchesType = filters.sampleType === "all" || record.sampleType === filters.sampleType;
-    const matchesRiver = filters.river === "all" || record.river === filters.river;
-    const matchesQuery = `${record.id} ${record.species} ${record.river} ${record.region}`.toLowerCase().includes(filters.query.toLowerCase());
-    return matchesYear && matchesSpecies && matchesType && matchesRiver && matchesQuery;
-  });
+export const unknownFilterValue = "__unknown__";
+export const numberFormat = new Intl.NumberFormat("en-GB");
+
+export function normalizeRegionName(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("nb-NO");
 }
 
-export function summarizeSampleRecords(records: SampleRecord[]): DashboardTotals {
-  return records.reduce<DashboardTotals>((summary, record) => {
-    summary.samples += record.quantity;
-    summary.analyses.snp += record.analyses.snp;
-    summary.analyses.str += record.analyses.str;
-    summary.analyses.metabarcoding += record.analyses.metabarcoding;
-    summary.species.add(record.species);
-    summary.rivers.add(record.river);
-    return summary;
-  }, { samples: 0, analyses: { snp: 0, str: 0, metabarcoding: 0 }, species: new Set<string>(), rivers: new Set<string>() });
+function matchesOptionalValue(value: string | null, filterValue: string) {
+  if (filterValue === "all") return true;
+  if (filterValue === unknownFilterValue) return value === null || value.length === 0;
+  return value === filterValue;
+}
+
+function matchesYear(year: number | null, filterValue: string) {
+  if (filterValue === "all") return true;
+  if (filterValue === unknownFilterValue) return year === null || year === 0;
+  return year === Number(filterValue);
+}
+
+function matchesSearch(values: (string | null)[], query: string) {
+  if (query.length === 0) return true;
+  return values.some((value) => value?.toLocaleLowerCase().includes(query));
+}
+
+export function filterAvailableSamples(records: AvailableSampleRecord[], filters: DashboardFilterValues) {
+  const query = filters.query.trim().toLocaleLowerCase();
+  return records.filter((record) =>
+    matchesYear(record.collectionYear, filters.year)
+    && (filters.species === "all" || record.species === filters.species)
+    && matchesOptionalValue(record.sampleType, filters.sampleType)
+    && matchesOptionalValue(record.area, filters.area)
+    && matchesOptionalValue(record.location, filters.location)
+    && matchesSearch([
+      record.species,
+      record.speciesCode,
+      record.sampleType,
+      record.area,
+      record.location,
+      record.riverId,
+      record.locationCode,
+      record.locationFylke,
+    ], query),
+  );
+}
+
+export function filterAnalysisCounts(records: AnalysisCountRecord[], filters: DashboardFilterValues) {
+  const query = filters.query.trim().toLocaleLowerCase();
+  return records.filter((record) =>
+    matchesYear(record.executionYear, filters.year)
+    && (filters.species === "all" || record.species === filters.species)
+    && matchesOptionalValue(record.sampleType, filters.sampleType)
+    && matchesOptionalValue(record.area, filters.area)
+    && matchesOptionalValue(record.location, filters.location)
+    && matchesSearch([
+      record.species,
+      record.speciesCode,
+      record.analysisType,
+      record.sampleType,
+      record.area,
+      record.location,
+      record.riverId,
+      record.locationCode,
+      record.locationFylke,
+    ], query),
+  );
+}
+
+export function summarizeDashboardData(
+  availableSamples: AvailableSampleRecord[],
+  analysisCounts: AnalysisCountRecord[],
+): DashboardSummary {
+  return {
+    samples: availableSamples.reduce((total, record) => total + record.sampleCount, 0),
+    analyses: analysisCounts.reduce((total, record) => total + record.analysisCount, 0),
+    species: new Set(availableSamples.map((record) => record.species)),
+    locations: new Set(availableSamples.flatMap((record) => record.locationId === null ? [] : [record.locationId])),
+  };
+}
+
+export function sumUnattributedAnalyses(records: AnalysisDateGapRecord[]) {
+  return records.reduce((total, record) => total + record.unattributedCount, 0);
+}
+
+export function getDashboardFilterOptions(records: AvailableSampleRecord[]) {
+  const unique = (values: (string | null)[]) => [...new Set(values.filter((value): value is string => value !== null && value.length > 0))].sort((a, b) => a.localeCompare(b));
+  const years = [...new Set(records.map((record) => record.collectionYear).filter((year): year is number => year !== null && year !== 0))].sort((a, b) => b - a);
+
+  return {
+    years,
+    hasUnknownYear: records.some((record) => record.collectionYear === null || record.collectionYear === 0),
+    species: unique(records.map((record) => record.species)),
+    sampleTypes: unique(records.map((record) => record.sampleType)),
+    hasUnknownSampleType: records.some((record) => record.sampleType === null || record.sampleType === ""),
+    areas: unique(records.map((record) => record.area)),
+    hasUnknownArea: records.some((record) => record.area === null || record.area === ""),
+    locations: unique(records.map((record) => record.location)),
+    hasUnknownLocation: records.some((record) => record.location === null || record.location === ""),
+  };
 }

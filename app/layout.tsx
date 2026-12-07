@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Manrope } from "next/font/google";
 import { Providers } from "./providers";
-import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
 const manrope = Manrope({
