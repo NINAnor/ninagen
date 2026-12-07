@@ -88,7 +88,7 @@ export function LocationBreakdown({ filters }: LocationBreakdownProps) {
           <strong className="text-xs tabular-nums">{numberFormat.format(row.sampleCount)}</strong>
           <progress className="progress progress-primary col-span-full h-2 w-full" value={row.sampleCount} max={maxSamples} aria-label={`${row.name}: ${numberFormat.format(row.sampleCount)} samples`} />
         </div>)}</div> : <p className="py-10 text-center text-sm text-base-content/60">No locations match these filters.</p>}
-        <p className="mt-2 border-t border-base-200 pt-2 text-xs text-base-content/60">No map coordinates are included in these datasets. Rows without a county stay in “No county recorded”.</p>
+        <p className="mt-2 border-t border-base-200 pt-2 text-xs text-base-content/60">Rows without a recorded county stay in “No county recorded”.</p>
       </div>
     </article>
   );

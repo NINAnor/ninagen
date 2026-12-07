@@ -7,6 +7,7 @@ import { DashboardHeader } from "./components/dashboard-header";
 import { DashboardIntro } from "./components/dashboard-intro";
 import { InventoryTable } from "./components/inventory-table";
 import { LocationBreakdown } from "./components/location-breakdown";
+import { LocationMap } from "./components/location-map";
 import { SummaryMetrics } from "./components/summary-metrics";
 import { useDashboardForm } from "./dashboard-form";
 
@@ -23,8 +24,11 @@ export default function Home() {
           <DashboardFilters form={form} />
           <SummaryMetrics filters={filters} />
           <DashboardCharts filters={filters} />
-          <section className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-[1.15fr_1fr]">
+          <section className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr]" aria-label="Spatial overview">
+            <LocationMap />
             <LocationBreakdown filters={filters} />
+          </section>
+          <section className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1fr]">
             <SpeciesChart filters={filters} />
           </section>
           <InventoryTable form={form} filters={filters} />

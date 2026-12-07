@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-maplibre-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",
@@ -17,7 +19,9 @@
     "@tanstack/react-table": "9.3.1",
     "@tanstack/react-virtual": "3.14.32",
     "lucide-react": "^1.88.0",
+    "maplibre-gl": "^6.21.0",
     "next": "16.5.0",
+    "pmtiles": "^4.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
