@@ -21,7 +21,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Build UI with Tailwind utilities and the existing DaisyUI components/theme. Prefer theme tokens and standard responsive size utilities over arbitrary CSS values or a second component framework.
 - Use `pnpm` for package installs, scripts, and dependency-lockfile changes.
 - Give data-consuming dashboard components their own TanStack Query consumer; share the query key and fetcher. Keep loading states component-level with DaisyUI skeletons so the rest of the dashboard renders immediately.
-- Preserve the static-export boundary: read sample records from the checked-in public asset, not a runtime route or server-only data endpoint.
+- Preserve the static-export boundary: keep data loading in the browser and behind a shared query module, not a runtime route or server-only data endpoint.
 - Keep synthetic-data and prototype wording out of visible dashboard copy.
-- Load browser-only libraries such as map renderers after mount; keep them out of server evaluation and provide visible attribution for third-party map data.
-- Treat river coordinates as approximate geographic locations, never as sample GPS points; label that distinction in the UI.
+- Load browser-only libraries after mount; keep them out of server evaluation. Provide visible attribution for third-party map data.
+- Never infer exact sample coordinates from administrative location names. Label centroid or representative points as approximate, not sample GPS.
