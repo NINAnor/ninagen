@@ -1,4 +1,4 @@
-import { Archive, Dna, Fish, MapPin } from "lucide-react";
+import { Archive, Dna, MapPin, PawPrint } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { filterAnalysisCounts, filterAvailableSamples, numberFormat, sumUnattributedAnalyses, summarizeDashboardData } from "../dashboard-data";
 import type { DashboardFilterValues } from "../dashboard-data";
@@ -44,7 +44,7 @@ export function SummaryMetrics({ filters }: SummaryMetricsProps) {
         <div className="stat-desc">{numberFormat.format(unattributedAnalyses)} unattributed · all years</div>
       </div>
       <div className="stat">
-        <div className="stat-figure text-secondary"><Fish aria-hidden="true" /></div>
+        <div className="stat-figure text-secondary"><PawPrint aria-hidden="true" /></div>
         <div className="stat-title">Species</div>
         <div className="stat-value text-secondary">{totals.species.size}</div>
         <div className="stat-desc">In selected sample rows</div>
