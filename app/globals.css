@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@plugin "daisyui" {
+  themes: genlab --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "genlab";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f2f2f2;
+  --color-base-300: #e5e5e5;
+  --color-base-content: #004c6c;
+  --color-primary: #74a333;
+  --color-primary-content: #ffffff;
+  --color-secondary: #004c6c;
+  --color-secondary-content: #ffffff;
+  --color-accent: #e57200;
+  --color-accent-content: #ffffff;
+  --color-neutral: #425563;
+  --color-neutral-content: #ffffff;
+  --color-info: #6987a3;
+  --color-info-content: #ffffff;
+  --color-success: #74a333;
+  --color-success-content: #ffffff;
+  --color-warning: #e57200;
+  --color-warning-content: #ffffff;
+  --color-error: #a36014;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

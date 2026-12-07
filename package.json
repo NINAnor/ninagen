@@ -10,11 +10,19 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
+    "@tanstack/charts": "1.5.0",
+    "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-query": "5.108.6",
+    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-virtual": "3.14.32",
+    "lucide-react": "^1.88.0",
+    "maplibre-gl": "^6.21.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -22,6 +30,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "commitizen": "^5.0.1",
     "cz-conventional-changelog": "^4.0.0",
+    "daisyui": "^5.8.3",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "oxlint": "^1.96.0",

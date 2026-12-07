@@ -1,0 +1,134 @@
+[
+  {
+    "id": "NG-26-041",
+    "species": "Atlantic salmon",
+    "sampleType": "Tissue",
+    "river": "Gaula",
+    "region": "Trøndelag",
+    "year": 2026,
+    "month": 1,
+    "quantity": 184,
+    "analyses": { "snp": 152, "str": 88, "metabarcoding": 12 }
+  },
+  {
+    "id": "NG-26-038",
+    "species": "Atlantic salmon",
+    "sampleType": "Scale",
+    "river": "Namsen",
+    "region": "Trøndelag",
+    "year": 2026,
+    "month": 2,
+    "quantity": 236,
+    "analyses": { "snp": 190, "str": 64, "metabarcoding": 0 }
+  },
+  {
+    "id": "NG-26-029",
+    "species": "Brown trout",
+    "sampleType": "Tissue",
+    "river": "Numedalslågen",
+    "region": "Vestfold og Telemark",
+    "year": 2026,
+    "month": 3,
+    "quantity": 128,
+    "analyses": { "snp": 74, "str": 92, "metabarcoding": 8 }
+  },
+  {
+    "id": "NG-26-021",
+    "species": "Atlantic salmon",
+    "sampleType": "Tissue",
+    "river": "Etneelva",
+    "region": "Vestland",
+    "year": 2026,
+    "month": 4,
+    "quantity": 196,
+    "analyses": { "snp": 166, "str": 45, "metabarcoding": 16 }
+  },
+  {
+    "id": "NG-26-016",
+    "species": "Arctic char",
+    "sampleType": "Water",
+    "river": "Altaelva",
+    "region": "Finnmark",
+    "year": 2026,
+    "month": 5,
+    "quantity": 92,
+    "analyses": { "snp": 28, "str": 0, "metabarcoding": 78 }
+  },
+  {
+    "id": "NG-25-114",
+    "species": "Atlantic salmon",
+    "sampleType": "Scale",
+    "river": "Orkla",
+    "region": "Trøndelag",
+    "year": 2025,
+    "month": 7,
+    "quantity": 248,
+    "analyses": { "snp": 204, "str": 118, "metabarcoding": 4 }
+  },
+  {
+    "id": "NG-25-108",
+    "species": "Brown trout",
+    "sampleType": "Tissue",
+    "river": "Drammenselva",
+    "region": "Buskerud",
+    "year": 2025,
+    "month": 8,
+    "quantity": 156,
+    "analyses": { "snp": 88, "str": 132, "metabarcoding": 0 }
+  },
+  {
+    "id": "NG-25-096",
+    "species": "European eel",
+    "sampleType": "Tissue",
+    "river": "Otra",
+    "region": "Agder",
+    "year": 2025,
+    "month": 9,
+    "quantity": 74,
+    "analyses": { "snp": 24, "str": 18, "metabarcoding": 36 }
+  },
+  {
+    "id": "NG-25-083",
+    "species": "Atlantic salmon",
+    "sampleType": "Water",
+    "river": "Vosso",
+    "region": "Vestland",
+    "year": 2025,
+    "month": 10,
+    "quantity": 142,
+    "analyses": { "snp": 16, "str": 0, "metabarcoding": 126 }
+  },
+  {
+    "id": "NG-24-072",
+    "species": "Brown trout",
+    "sampleType": "Scale",
+    "river": "Surna",
+    "region": "Møre og Romsdal",
+    "year": 2024,
+    "month": 6,
+    "quantity": 116,
+    "analyses": { "snp": 82, "str": 57, "metabarcoding": 6 }
+  },
+  {
+    "id": "NG-24-061",
+    "species": "Atlantic salmon",
+    "sampleType": "Tissue",
+    "river": "Lærdalselva",
+    "region": "Vestland",
+    "year": 2024,
+    "month": 8,
+    "quantity": 173,
+    "analyses": { "snp": 148, "str": 71, "metabarcoding": 11 }
+  },
+  {
+    "id": "NG-24-043",
+    "species": "Arctic char",
+    "sampleType": "Water",
+    "river": "Tana",
+    "region": "Finnmark",
+    "year": 2024,
+    "month": 9,
+    "quantity": 88,
+    "analyses": { "snp": 20, "str": 0, "metabarcoding": 76 }
+  }
+]
