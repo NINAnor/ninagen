@@ -2,9 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "export",
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  basePath: process.env.PAGES_BASE_PATH || undefined,
   reactCompiler: true,
   turbopack: {
     rules: {

@@ -1,5 +1,7 @@
 import Image from "next/image";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export function DashboardHeader() {
   return (
     <header className="border-b border-base-300 bg-base-100 shadow-sm">
@@ -7,7 +9,7 @@ export function DashboardHeader() {
       <a className="flex-none" href="#overview" aria-label="NINAGEN dashboard home">
         <Image
           className="h-auto w-28 sm:w-36"
-          src="/genlab-logo.png"
+          src={`${basePath}/genlab-logo.png`}
           alt="NINA Gen — Senter for biodiversitetsgenetikk"
           width={3200}
           height={1382}
