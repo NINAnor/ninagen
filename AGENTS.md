@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Dashboard implementation rules
+
+- Build UI with Tailwind utilities and the existing DaisyUI components/theme. Prefer theme tokens and standard responsive size utilities over arbitrary CSS values or a second component framework.
+- Use `pnpm` for package installs, scripts, and dependency-lockfile changes.
+- Give data-consuming dashboard components their own TanStack Query consumer; share the query key and fetcher. Keep loading states component-level with DaisyUI skeletons so the rest of the dashboard renders immediately.
+- Preserve the static-export boundary: read sample records from the checked-in public asset, not a runtime route or server-only data endpoint.
+- Keep synthetic-data and prototype wording out of visible dashboard copy.
+- Load browser-only libraries such as map renderers after mount; keep them out of server evaluation and provide visible attribution for third-party map data.
+- Treat river coordinates as approximate geographic locations, never as sample GPS points; label that distinction in the UI.
