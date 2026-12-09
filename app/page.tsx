@@ -25,7 +25,7 @@ export default function Home() {
           <SummaryMetrics filters={filters} />
           <DashboardCharts filters={filters} />
           <section className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr]" aria-label="Spatial overview">
-            <LocationMap />
+            <LocationMap filters={filters} />
             <LocationBreakdown filters={filters} />
           </section>
           <section className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1fr]">

@@ -8,6 +8,7 @@ export const defaultDashboardFilters: DashboardFilterValues = {
   area: "all",
   location: "all",
   query: "",
+  includeHistorical: false,
 };
 
 export type { DashboardFilterValues } from "./dashboard-data";

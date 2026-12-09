@@ -12,6 +12,8 @@ export type AvailableSampleRecord = {
   riverId: string | null;
   locationCode: string | null;
   locationFylke: string | null;
+  geometry: string | null;
+  isHistorical: boolean;
   sampleCount: number;
 };
 
@@ -66,6 +68,7 @@ export type DashboardFilterValues = {
   area: string;
   location: string;
   query: string;
+  includeHistorical: boolean;
 };
 
 export type DashboardSummary = {
@@ -102,7 +105,8 @@ function matchesSearch(values: (string | null)[], query: string) {
 export function filterAvailableSamples(records: AvailableSampleRecord[], filters: DashboardFilterValues) {
   const query = filters.query.trim().toLocaleLowerCase();
   return records.filter((record) =>
-    matchesYear(record.collectionYear, filters.year)
+    (filters.includeHistorical || !record.isHistorical)
+    && matchesYear(record.collectionYear, filters.year)
     && (filters.species === "all" || record.species === filters.species)
     && matchesOptionalValue(record.sampleType, filters.sampleType)
     && matchesOptionalValue(record.area, filters.area)

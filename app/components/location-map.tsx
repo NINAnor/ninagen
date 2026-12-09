@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Layers } from "lucide-react";
-import type { Map as MapLibreMap } from "maplibre-gl";
+import { useQuery } from "@tanstack/react-query";
+import type { ExpressionSpecification, Map as MapLibreMap, VectorTileSource } from "maplibre-gl";
+import type { AvailableSampleRecord, DashboardFilterValues } from "../dashboard-data";
+import { dashboardDataQueryKey, emptyDashboardData, fetchAvailableSampleTile, fetchDashboardData } from "../dashboard-data-query";
+import { speciesIconAssets } from "../species-icon-assets";
 
 const mapData = {
   fylker: "https://s3-ext-1.nina.no/dms/data/projects/911200/datasets/external/fylker.pmtiles",
@@ -23,13 +27,152 @@ type LayerVisibility = Record<LayerId, boolean>;
 
 const initialVisibility = Object.fromEntries(layerOptions.map(({ id, initial }) => [id, initial])) as LayerVisibility;
 const norwayBounds: [[number, number], [number, number]] = [[4.087524, 57.759005], [31.761593, 71.384879]];
+const sampleColorRamp = [
+  { value: 1, color: "#f1a355" },
+  { value: 100, color: "#e57200" },
+  { value: 500, color: "#c86500" },
+  { value: 2_000, color: "#a64b00" },
+  { value: 7_000, color: "#783600" },
+] as const;
+const sampleCountColor: ExpressionSpecification = [
+  "interpolate",
+  ["linear"],
+  ["to-number", ["get", "sample_count"]],
+  ...sampleColorRamp.flatMap(({ value, color }) => [value, color]),
+];
 
-export function LocationMap() {
+function calculateSpeciesIconOffset(slot: number): [number, number] {
+  if (slot === 0) return [0, 0];
+  const ring = Math.ceil((Math.sqrt(slot + 1) - 1) / 2);
+  const side = ring * 2;
+  const stepsFromLast = (ring * 2 + 1) ** 2 - 1 - slot;
+  let x: number;
+  let y: number;
+  if (stepsFromLast < side) {
+    x = ring - stepsFromLast;
+    y = -ring;
+  } else if (stepsFromLast < side * 2) {
+    x = -ring;
+    y = -ring + stepsFromLast - side;
+  } else if (stepsFromLast < side * 3) {
+    x = -ring + stepsFromLast - side * 2;
+    y = ring;
+  } else {
+    x = ring;
+    y = ring - stepsFromLast + side * 3;
+  }
+  return [x * 34, y * 34];
+}
+
+function speciesIconOffset(iconSize: number): ExpressionSpecification {
+  return [
+    "match",
+    ["get", "icon_slot"],
+    ...Array.from({ length: 96 }, (_, slot) => {
+      const [x, y] = calculateSpeciesIconOffset(slot);
+      return [slot, ["literal", [x / iconSize, y / iconSize]]];
+    }).flat(),
+    ["literal", [0, 0]],
+  ] as unknown as ExpressionSpecification;
+}
+
+const markerIconOffset = speciesIconOffset(1.4);
+const speciesIconOffsetExpression = speciesIconOffset(0.95);
+
+function sampleTileUrl(filters: DashboardFilterValues) {
+  const search = new URLSearchParams({
+    year: filters.year,
+    species: filters.species,
+    sampleType: filters.sampleType,
+    area: filters.area,
+    location: filters.location,
+    query: filters.query.trim(),
+    includeHistorical: filters.includeHistorical ? "true" : "false",
+  });
+  return `ninagen-samples://tiles/{z}/{x}/{y}.mvt?${search}`;
+}
+
+function speciesIconId(record: AvailableSampleRecord) {
+  return `species-${record.speciesId}`;
+}
+
+async function addSpeciesIcons(
+  map: MapLibreMap,
+  records: AvailableSampleRecord[],
+  isCancelled: () => boolean,
+) {
+  const species = new Map<number, AvailableSampleRecord>();
+  for (const record of records) species.set(record.speciesId, record);
+  const assetImages = new Map<string, Promise<HTMLImageElement>>();
+
+  await Promise.all([...species.values()].map(async (record) => {
+    const id = speciesIconId(record);
+    if (map.hasImage(id)) return;
+    const asset = speciesIconAssets[record.speciesId] ?? "unknown";
+    let imagePromise = assetImages.get(asset);
+    if (!imagePromise) {
+      const image = new Image();
+      image.src = `${process.env.NEXT_PUBLIC_BASE_PATH}/species-icons/${asset}.svg`;
+      imagePromise = image.decode().then(() => image);
+      assetImages.set(asset, imagePromise);
+    }
+    const image = await imagePromise;
+    if (!isCancelled() && !map.hasImage(id)) map.addImage(id, image, { pixelRatio: 2, sdf: true });
+  }));
+}
+
+async function addSampleCountMarker(map: MapLibreMap, isCancelled: () => boolean) {
+  if (map.hasImage("sample-count-circle")) return;
+  const image = new Image();
+  image.src = `${process.env.NEXT_PUBLIC_BASE_PATH}/species-icons/marker-circle.svg`;
+  await image.decode();
+  if (!isCancelled() && !map.hasImage("sample-count-circle")) {
+    map.addImage("sample-count-circle", image, { pixelRatio: 2, sdf: true });
+  }
+}
+
+function parseSampleTileUrl(url: string) {
+  const parsed = new URL(url);
+  const match = parsed.pathname.match(/^\/(\d+)\/(\d+)\/(\d+)\.mvt$/);
+  if (!match) throw new Error("Invalid sample tile URL.");
+  return {
+    z: Number(match[1]),
+    x: Number(match[2]),
+    y: Number(match[3]),
+    filters: {
+      year: parsed.searchParams.get("year") ?? "all",
+      species: parsed.searchParams.get("species") ?? "all",
+      sampleType: parsed.searchParams.get("sampleType") ?? "all",
+      area: parsed.searchParams.get("area") ?? "all",
+      location: parsed.searchParams.get("location") ?? "all",
+      query: parsed.searchParams.get("query") ?? "",
+      includeHistorical: parsed.searchParams.get("includeHistorical") === "true",
+    },
+  };
+}
+
+type LocationMapProps = {
+  filters: DashboardFilterValues;
+};
+
+export function LocationMap({ filters }: LocationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const filtersRef = useRef(filters);
+  const sampleRecordsQuery = useQuery({ queryKey: dashboardDataQueryKey, queryFn: fetchDashboardData });
+  const sampleRecords = sampleRecordsQuery.data?.availableSamples ?? emptyDashboardData.availableSamples;
+  const sampleRecordsRef = useRef(sampleRecords);
   const [visibility, setVisibility] = useState(initialVisibility);
   const [isReady, setIsReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
+
+  useEffect(() => {
+    filtersRef.current = filters;
+  }, [filters]);
+
+  useEffect(() => {
+    sampleRecordsRef.current = sampleRecords;
+  }, [sampleRecords]);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +192,22 @@ export function LocationMap() {
         maplibre.setWorkerUrl(`${process.env.NEXT_PUBLIC_BASE_PATH}/maplibre-gl-worker.mjs`);
         const protocol = new pmtilesModule.Protocol();
         maplibre.addProtocol("pmtiles", protocol.tile);
-        removeProtocol = () => maplibre.removeProtocol("pmtiles");
+        maplibre.addProtocol("ninagen-samples", async (request, abortController) => {
+          try {
+            const tile = parseSampleTileUrl(request.url);
+            const data = await fetchAvailableSampleTile(tile.z, tile.x, tile.y, tile.filters, abortController.signal);
+            return { data };
+          } catch (error) {
+            if (!cancelled && !abortController.signal.aborted) {
+              setMapError(error instanceof Error ? error.message : "Could not generate sample tile.");
+            }
+            throw error;
+          }
+        });
+        removeProtocol = () => {
+          maplibre.removeProtocol("pmtiles");
+          maplibre.removeProtocol("ninagen-samples");
+        };
 
         const map = new maplibre.Map({
           container: containerRef.current,
@@ -85,13 +243,21 @@ export function LocationMap() {
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
         map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
 
-        map.once("style.load", () => {
+        map.once("style.load", async () => {
           if (cancelled) return;
 
           map.addSource("fylker", { type: "vector", url: `pmtiles://${mapData.fylker}` });
           map.addSource("kommuner", { type: "vector", url: `pmtiles://${mapData.kommuner}` });
           map.addSource("elvenett", { type: "vector", url: `pmtiles://${mapData.elvenett}` });
           map.addSource("hovedelv", { type: "vector", url: `pmtiles://${mapData.hovedelv}` });
+          await addSampleCountMarker(map, () => cancelled);
+          if (cancelled) return;
+          map.addSource("available-samples", {
+            type: "vector",
+            tiles: [sampleTileUrl(filtersRef.current)],
+            minzoom: 0,
+            maxzoom: 13,
+          });
 
           map.addLayer({
             id: "fylker-fill",
@@ -141,8 +307,71 @@ export function LocationMap() {
             },
           });
 
+          map.addLayer({
+            id: "available-sample-count-markers",
+            type: "symbol",
+            source: "available-samples",
+            "source-layer": "samples",
+            minzoom: 4,
+            layout: {
+              "icon-image": "sample-count-circle",
+              "icon-size": 1.4,
+              "icon-offset": markerIconOffset,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+            },
+            paint: {
+              "icon-color": sampleCountColor,
+              "icon-halo-color": "#173b2b",
+              "icon-halo-width": 2,
+            },
+          });
+          map.addLayer({
+            id: "available-sample-species-icons",
+            type: "symbol",
+            source: "available-samples",
+            "source-layer": "samples",
+            minzoom: 4,
+            layout: {
+              "icon-image": ["get", "species_icon"],
+              "icon-size": 0.95,
+              "icon-offset": speciesIconOffsetExpression,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+            },
+            paint: {
+              "icon-color": "#ffffff",
+              "icon-halo-color": "#173b2b",
+              "icon-halo-width": 0.5,
+            },
+          });
+
+          map.on("click", "available-sample-species-icons", (event) => {
+            const feature = event.features?.[0];
+            if (!feature) return;
+            const properties = feature.properties ?? {};
+            const content = document.createElement("div");
+            content.className = "flex flex-col gap-1 text-sm";
+            const species = document.createElement("strong");
+            species.textContent = String(properties.species ?? "Unknown species");
+            const location = document.createElement("span");
+            location.textContent = String(properties.location ?? "Unknown location");
+            const count = document.createElement("span");
+            count.textContent = `${Number(properties.sample_count).toLocaleString("en-GB")} available samples`;
+            content.append(species, location, count);
+            new maplibre.Popup({ closeButton: true, closeOnClick: true })
+              .setLngLat(event.lngLat)
+              .setDOMContent(content)
+              .addTo(map);
+          });
+          map.on("mouseenter", "available-sample-species-icons", () => { map.getCanvas().style.cursor = "pointer"; });
+          map.on("mouseleave", "available-sample-species-icons", () => { map.getCanvas().style.cursor = ""; });
+
           map.fitBounds(norwayBounds, { padding: 28, duration: 0 });
           setIsReady(true);
+          void addSpeciesIcons(map, sampleRecordsRef.current, () => cancelled).catch((error: unknown) => {
+            if (!cancelled) setMapError(error instanceof Error ? error.message : "Species icons could not be loaded.");
+          });
         });
 
       } catch (error) {
@@ -160,6 +389,21 @@ export function LocationMap() {
     };
   }, []);
 
+  useEffect(() => {
+    const source = mapRef.current?.getSource("available-samples") as VectorTileSource | undefined;
+    source?.setTiles([sampleTileUrl(filters)]);
+  }, [filters]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isReady) return;
+    let active = true;
+    void addSpeciesIcons(map, sampleRecords, () => !active).catch((error: unknown) => {
+      if (active) setMapError(error instanceof Error ? error.message : "Species icons could not be loaded.");
+    });
+    return () => { active = false; };
+  }, [sampleRecords, isReady]);
+
   function toggleLayer(id: LayerId) {
     const nextVisible = !visibility[id];
     setVisibility((current) => ({ ...current, [id]: nextVisible }));
@@ -171,8 +415,8 @@ export function LocationMap() {
       <div className="card-body gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="card-title text-base">Norway rivers and regions</h2>
-            <p className="text-sm text-base-content/60">Explore river and administrative boundary layers</p>
+            <h2 className="card-title text-base">Norway rivers, regions, and samples</h2>
+            <p className="text-sm text-base-content/60">Explore river and administrative boundaries alongside sample availability</p>
           </div>
           <span className="badge badge-ghost badge-sm"><Layers aria-hidden="true" size={12} /> Map layers</span>
         </div>
@@ -193,13 +437,19 @@ export function LocationMap() {
           ))}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/60" aria-label="Available sample count color scale">
+          <span>Available samples</span>
+          {sampleColorRamp.map(({ value, color }) => <span className="size-3 rounded-sm" key={value} style={{ backgroundColor: color }} title={`${value.toLocaleString("en-GB")} samples`} />)}
+          <span>Low → high per species/location</span>
+        </div>
+
         <div className="relative isolate h-112 overflow-hidden rounded-box border border-base-300 bg-base-200 sm:h-144">
           <div aria-label="Interactive map of Norway" className="h-full w-full" ref={containerRef} role="application" />
           {!isReady && !mapError && <div className="absolute inset-0 grid place-items-center bg-base-200/80 text-sm text-base-content/60">Loading map…</div>}
-          {mapError && <div className="alert alert-error alert-soft absolute bottom-3 left-3 right-3 z-10 text-sm">Map could not be initialized: {mapError}</div>}
+          {mapError && <div className="alert alert-error alert-soft absolute bottom-3 left-3 right-3 z-10 text-sm">Map unavailable: {mapError}</div>}
         </div>
 
-        <p className="text-xs text-base-content/60">Base map: <a className="link link-hover" href="https://www.kartverket.no/" rel="noreferrer" target="_blank">© Kartverket</a> · River layers: NVE · boundaries: NINA DMS. Sample records have no coordinates, so no sample points are shown.</p>
+        <p className="text-xs text-base-content/60">Base map: <a className="link link-hover" href="https://www.kartverket.no/" rel="noreferrer" target="_blank">© Kartverket</a> · River layers: NVE · boundaries: NINA DMS · samples: NINAGEN. Sample tiles are generated in-browser from EPSG:3857 centroid geometries.</p>
       </div>
     </article>
   );
