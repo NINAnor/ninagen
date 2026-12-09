@@ -17,11 +17,6 @@ export function DashboardHeader() {
             loading="eager"
           />
         </a>
-        <nav className="order-3 flex w-full flex-none items-center justify-center gap-1 sm:order-none sm:ml-auto sm:w-auto" aria-label="Hovedmeny">
-          <a className="btn btn-primary btn-sm" href="#overview" aria-current="page">Oversikt</a>
-          <a className="btn btn-ghost btn-sm" href="#samples">Prøver</a>
-          <a className="btn btn-ghost btn-sm" href="#analysis">Analyser</a>
-        </nav>
       </div>
     </header>
   );
