@@ -19,47 +19,47 @@ const inventoryTableFeatures = tableFeatures({
 const inventoryColumns: ColumnDef<typeof inventoryTableFeatures, AvailableSampleRecord>[] = [
   {
     accessorKey: "species",
-    header: "Species",
+    header: "Art",
     sortFn: "text",
     cell: (info) => <span className="font-semibold text-secondary">{info.row.original.species}</span>,
   },
   {
-    accessorFn: (record) => record.sampleType ?? "Unknown",
+    accessorFn: (record) => record.sampleType ?? "Ukjent",
     id: "sampleType",
-    header: "Sample type",
+    header: "Prøvetype",
     sortFn: "text",
-    cell: (info) => <span className="badge badge-outline badge-sm">{info.row.original.sampleType ?? "Unknown"}</span>,
+    cell: (info) => <span className="badge badge-outline badge-sm">{info.row.original.sampleType ?? "Ukjent"}</span>,
   },
   {
-    accessorFn: (record) => record.area ?? "Unknown",
+    accessorFn: (record) => record.area ?? "Ukjent",
     id: "area",
-    header: "Area",
+    header: "Område",
     sortFn: "text",
-    cell: (info) => <span>{info.row.original.area ?? "Unknown"}</span>,
+    cell: (info) => <span>{info.row.original.area ?? "Ukjent"}</span>,
   },
   {
     accessorKey: "collectionYear",
-    header: "Collection year",
+    header: "Innsamlingsår",
     sortFn: "basic",
-    cell: (info) => info.row.original.collectionYear === null || info.row.original.collectionYear === 0 ? "Unknown" : info.row.original.collectionYear,
+    cell: (info) => info.row.original.collectionYear === null || info.row.original.collectionYear === 0 ? "Ukjent" : info.row.original.collectionYear,
   },
   {
-    accessorFn: (record) => record.location ?? record.locationCode ?? record.riverId ?? "Unknown",
+    accessorFn: (record) => record.location ?? record.locationCode ?? record.riverId ?? "Ukjent",
     id: "location",
-    header: "Location / river",
+    header: "Lokalitet / elv",
     sortFn: "text",
-    cell: (info) => <><span>{info.row.original.location ?? "Unknown location"}</span><span className="block text-xs opacity-60">{info.row.original.locationCode ?? info.row.original.riverId ?? ""}</span></>,
+    cell: (info) => <><span>{info.row.original.location ?? "Ukjent lokalitet"}</span><span className="block text-xs opacity-60">{info.row.original.locationCode ?? info.row.original.riverId ?? ""}</span></>,
   },
   {
-    accessorFn: (record) => record.locationFylke ?? "Unknown",
+    accessorFn: (record) => record.locationFylke ?? "Ukjent",
     id: "locationFylke",
-    header: "County",
+    header: "Fylke",
     sortFn: "text",
-    cell: (info) => <span>{info.row.original.locationFylke ?? "Unknown"}</span>,
+    cell: (info) => <span>{info.row.original.locationFylke ?? "Ukjent"}</span>,
   },
   {
     accessorKey: "sampleCount",
-    header: "Available samples",
+    header: "Tilgjengelige prøver",
     sortFn: "basic",
     cell: (info) => <strong className="font-semibold text-secondary">{numberFormat.format(info.row.original.sampleCount)}</strong>,
   },
@@ -105,15 +105,15 @@ export function InventoryTable({ form, filters }: InventoryTableProps) {
   }
 
   if (dashboardQuery.isError) {
-    return <section className="card card-border bg-base-100 shadow-sm mb-4"><div className="card-body p-4"><div role="alert" className="alert alert-error alert-soft">Sample availability unavailable. <button className="btn btn-error btn-xs" onClick={() => dashboardQuery.refetch()}>Retry</button></div></div></section>;
+    return <section className="card card-border bg-base-100 shadow-sm mb-4"><div className="card-body p-4"><div role="alert" className="alert alert-error alert-soft">Kunne ikke laste inn prøvetilgjengeligheten. <button className="btn btn-error btn-xs" onClick={() => dashboardQuery.refetch()}>Prøv igjen</button></div></div></section>;
   }
 
   return (
     <section className="card card-border scroll-mt-24 bg-base-100 shadow-sm mb-4" id="samples">
       <div className="card-body p-0">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start justify-between gap-3"><div><h2 className="card-title text-base">Sample availability</h2><p className="text-sm text-base-content/60">Aggregated records matching your filters</p></div><span className="badge badge-ghost badge-sm">{numberFormat.format(records.length)} records</span></div>
-          <form.Field name="query">{(field) => <label className="input input-bordered input-sm w-full sm:max-w-xs"><Search className="size-4 opacity-60" aria-hidden="true" /><input className="grow" aria-label="Search sample availability" placeholder="Search species, location or ID" value={field.state.value} onChange={(event) => field.handleChange(event.currentTarget.value)} /></label>}</form.Field>
+          <div className="flex items-start justify-between gap-3"><div><h2 className="card-title text-base">Prøvetilgjengelighet</h2><p className="text-sm text-base-content/60">Grupperte poster som samsvarer med filtrene</p></div><span className="badge badge-ghost badge-sm">{numberFormat.format(records.length)} poster</span></div>
+          <form.Field name="query">{(field) => <label className="input input-bordered input-sm w-full sm:max-w-xs"><Search className="size-4 opacity-60" aria-hidden="true" /><input className="grow" aria-label="Søk i prøvetilgjengeligheten" placeholder="Søk etter art, lokalitet eller ID" value={field.state.value} onChange={(event) => field.handleChange(event.currentTarget.value)} /></label>}</form.Field>
         </div>
         <div className="max-h-96 overflow-auto" ref={scrollRef}><table className="table table-sm table-pin-rows"><thead className="bg-base-200">{table.getHeaderGroups().map((headerGroup) => <tr key={headerGroup.id}>{headerGroup.headers.map((header) => {
           const sortDirection = header.column.getIsSorted();
@@ -126,9 +126,9 @@ export function InventoryTable({ form, filters }: InventoryTableProps) {
             return <tr key={row.id} ref={virtualizer.measureElement} data-index={virtualRow.index} className="h-10 hover:bg-base-200">{row.getAllCells().map((cell) => <td key={cell.id}><table.FlexRender cell={cell} /></td>)}</tr>;
           })}
           {paddingBottom > 0 && <tr aria-hidden="true"><td colSpan={inventoryColumns.length} style={{ height: paddingBottom, padding: 0, border: 0 }} /></tr>}
-          {rows.length === 0 && <tr><td className="text-center text-base-content/60" colSpan={inventoryColumns.length}>No records found. Try adjusting or resetting your filters.</td></tr>}
+          {rows.length === 0 && <tr><td className="text-center text-base-content/60" colSpan={inventoryColumns.length}>Ingen poster funnet. Prøv å endre eller nullstille filtrene.</td></tr>}
         </tbody></table></div>
-        <div className="flex justify-between gap-3 border-t border-base-200 px-4 py-3 text-xs text-base-content/60"><span>Showing <strong className="text-base-content">{numberFormat.format(records.length)}</strong> of {numberFormat.format(allRecords.length)} grouped records · {numberFormat.format(sampleTotal)} samples</span></div>
+        <div className="flex justify-between gap-3 border-t border-base-200 px-4 py-3 text-xs text-base-content/60"><span>Viser <strong className="text-base-content">{numberFormat.format(records.length)}</strong> av {numberFormat.format(allRecords.length)} grupperte poster · {numberFormat.format(sampleTotal)} prøver</span></div>
       </div>
     </section>
   );

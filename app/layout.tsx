@@ -14,14 +14,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NINAGEN | Sample overview",
-  description: "Sample inventory and genetic analysis overview for the NINAGEN laboratory.",
+  title: "NINAGEN | Prøveoversikt",
+  description: "Oversikt over prøver og genetiske analyser ved NINAGEN-laboratoriet.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="nb"
       data-theme="genlab"
       className={`${manrope.variable} ${geistMono.variable} h-full antialiased`}
     >

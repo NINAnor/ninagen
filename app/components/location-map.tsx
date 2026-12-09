@@ -16,10 +16,10 @@ const mapData = {
 } as const;
 
 const layerOptions = [
-  { id: "fylker-fill", label: "Counties", initial: true },
-  { id: "kommuner-lines", label: "Municipalities", initial: false },
-  { id: "elvenett-lines", label: "River network", initial: false },
-  { id: "hovedelv-lines", label: "Main rivers", initial: true },
+  { id: "fylker-fill", label: "Fylker", initial: true },
+  { id: "kommuner-lines", label: "Kommuner", initial: false },
+  { id: "elvenett-lines", label: "Elvenett", initial: false },
+  { id: "hovedelv-lines", label: "Hovedelver", initial: true },
 ] as const;
 
 type LayerId = (typeof layerOptions)[number]["id"];
@@ -134,7 +134,7 @@ async function addSampleCountMarker(map: MapLibreMap, isCancelled: () => boolean
 function parseSampleTileUrl(url: string) {
   const parsed = new URL(url);
   const match = parsed.pathname.match(/^\/(\d+)\/(\d+)\/(\d+)\.mvt$/);
-  if (!match) throw new Error("Invalid sample tile URL.");
+  if (!match) throw new Error("Ugyldig URL for prøvekartflis.");
   return {
     z: Number(match[1]),
     x: Number(match[2]),
@@ -199,7 +199,7 @@ export function LocationMap({ filters }: LocationMapProps) {
             return { data };
           } catch (error) {
             if (!cancelled && !abortController.signal.aborted) {
-              setMapError(error instanceof Error ? error.message : "Could not generate sample tile.");
+              setMapError("Kunne ikke laste inn prøvedata i kartet.");
             }
             throw error;
           }
@@ -238,7 +238,18 @@ export function LocationMap({ filters }: LocationMapProps) {
           cooperativeGestures: true,
           attributionControl: false,
           maxZoom: 13,
-        });
+          locale: {
+            "AttributionControl.ToggleAttribution": "Vis kartinformasjon",
+            "AttributionControl.MapFeedback": "Send tilbakemelding om kartet",
+            "CooperativeGesturesHandler.WindowsHelpText": "Bruk Ctrl og rullehjulet for å zoome kartet",
+            "CooperativeGesturesHandler.MacHelpText": "Bruk ⌘ og rullehjulet for å zoome kartet",
+            "CooperativeGesturesHandler.MobileHelpText": "Bruk to fingre for å flytte kartet",
+            "Map.Title": "Kart",
+            "NavigationControl.ZoomIn": "Zoom inn",
+            "NavigationControl.ZoomOut": "Zoom ut",
+            "Popup.Close": "Lukk",
+          },
+          });
         mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
         map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
@@ -348,16 +359,16 @@ export function LocationMap({ filters }: LocationMapProps) {
             const feature = event.features?.[0];
             if (!feature) return;
             const properties = feature.properties ?? {};
-            const speciesName = String(properties.species ?? "Unknown species");
-            const locationName = String(properties.location ?? "Unknown location");
-            const sampleCount = Number(properties.sample_count).toLocaleString("en-GB");
+            const speciesName = String(properties.species ?? "Ukjent art");
+            const locationName = String(properties.location ?? "Ukjent lokalitet");
+            const sampleCount = Number(properties.sample_count).toLocaleString("nb-NO");
             const content = document.createElement("div");
             content.className = "min-w-56 max-w-64 p-4 text-secondary";
-            content.setAttribute("aria-label", `${speciesName} sample details`);
+            content.setAttribute("aria-label", `Prøveinformasjon for ${speciesName}`);
 
             const eyebrow = document.createElement("p");
             eyebrow.className = "mb-1 text-xs font-bold uppercase tracking-widest text-primary";
-            eyebrow.textContent = "Species";
+            eyebrow.textContent = "Art";
             const species = document.createElement("h3");
             species.className = "break-words text-base font-bold leading-snug text-secondary";
             species.textContent = speciesName;
@@ -366,7 +377,7 @@ export function LocationMap({ filters }: LocationMapProps) {
             locationBlock.className = "mt-3";
             const locationLabel = document.createElement("p");
             locationLabel.className = "text-xs text-base-content/60";
-            locationLabel.textContent = "Location";
+            locationLabel.textContent = "Lokalitet";
             const location = document.createElement("p");
             location.className = "mt-0.5 break-words text-sm font-semibold text-secondary";
             location.textContent = locationName;
@@ -379,7 +390,7 @@ export function LocationMap({ filters }: LocationMapProps) {
             countValue.textContent = sampleCount;
             const countLabel = document.createElement("span");
             countLabel.className = "text-xs text-base-content/70";
-            countLabel.textContent = "available samples";
+            countLabel.textContent = "tilgjengelige prøver";
             count.append(countLabel, countValue);
 
             content.append(eyebrow, species, locationBlock, count);
@@ -393,13 +404,13 @@ export function LocationMap({ filters }: LocationMapProps) {
 
           map.fitBounds(norwayBounds, { padding: 28, duration: 0 });
           setIsReady(true);
-          void addSpeciesIcons(map, sampleRecordsRef.current, () => cancelled).catch((error: unknown) => {
-            if (!cancelled) setMapError(error instanceof Error ? error.message : "Species icons could not be loaded.");
+          void addSpeciesIcons(map, sampleRecordsRef.current, () => cancelled).catch(() => {
+            if (!cancelled) setMapError("Kunne ikke laste inn artsikonene.");
           });
         });
 
-      } catch (error) {
-        if (!cancelled) setMapError(error instanceof Error ? error.message : "Unexpected map setup error.");
+      } catch {
+        if (!cancelled) setMapError("Kunne ikke starte kartet.");
       }
     }
 
@@ -422,8 +433,8 @@ export function LocationMap({ filters }: LocationMapProps) {
     const map = mapRef.current;
     if (!map || !isReady) return;
     let active = true;
-    void addSpeciesIcons(map, sampleRecords, () => !active).catch((error: unknown) => {
-      if (active) setMapError(error instanceof Error ? error.message : "Species icons could not be loaded.");
+    void addSpeciesIcons(map, sampleRecords, () => !active).catch(() => {
+      if (active) setMapError("Kunne ikke laste inn artsikonene.");
     });
     return () => { active = false; };
   }, [sampleRecords, isReady]);
@@ -439,13 +450,13 @@ export function LocationMap({ filters }: LocationMapProps) {
       <div className="card-body gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="card-title text-base">Norway rivers, regions, and samples</h2>
-            <p className="text-sm text-base-content/60">Explore river and administrative boundaries alongside sample availability</p>
+            <h2 className="card-title text-base">Elver, fylker og prøver i Norge</h2>
+            <p className="text-sm text-base-content/60">Utforsk elver og administrative grenser sammen med registrerte prøver</p>
           </div>
-          <span className="badge badge-ghost badge-sm"><Layers aria-hidden="true" size={12} /> Map layers</span>
+          <span className="badge badge-ghost badge-sm"><Layers aria-hidden="true" size={12} /> Kartlag</span>
         </div>
 
-        <div className="flex flex-wrap gap-2" aria-label="Map layers">
+        <div className="flex flex-wrap gap-2" aria-label="Kartlag">
           {layerOptions.map(({ id, label }) => (
             <button
               aria-pressed={visibility[id]}
@@ -461,19 +472,19 @@ export function LocationMap({ filters }: LocationMapProps) {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/60" aria-label="Available sample count color scale">
-          <span>Available samples</span>
-          {sampleColorRamp.map(({ value, color }) => <span className="size-3 rounded-sm" key={value} style={{ backgroundColor: color }} title={`${value.toLocaleString("en-GB")} samples`} />)}
-          <span>Low → high per species/location</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/60" aria-label="Fargeskala for antall tilgjengelige prøver">
+          <span>Tilgjengelige prøver</span>
+          {sampleColorRamp.map(({ value, color }) => <span className="size-3 rounded-sm" key={value} style={{ backgroundColor: color }} title={`${value.toLocaleString("nb-NO")} prøver`} />)}
+          <span>Få → mange per art/lokalitet</span>
         </div>
 
         <div className="relative isolate h-112 overflow-hidden rounded-box border border-base-300 bg-base-200 sm:h-144">
-          <div aria-label="Interactive map of Norway" className="h-full w-full" ref={containerRef} role="application" />
-          {!isReady && !mapError && <div className="absolute inset-0 grid place-items-center bg-base-200/80 text-sm text-base-content/60">Loading map…</div>}
-          {mapError && <div className="alert alert-error alert-soft absolute bottom-3 left-3 right-3 z-10 text-sm">Map unavailable: {mapError}</div>}
+          <div aria-label="Interaktivt kart over Norge" className="h-full w-full" ref={containerRef} role="application" />
+          {!isReady && !mapError && <div className="absolute inset-0 grid place-items-center bg-base-200/80 text-sm text-base-content/60">Laster inn kart …</div>}
+          {mapError && <div className="alert alert-error alert-soft absolute bottom-3 left-3 right-3 z-10 text-sm">Kartet er ikke tilgjengelig: {mapError}</div>}
         </div>
 
-        <p className="text-xs text-base-content/60">Base map: <a className="link link-hover" href="https://www.kartverket.no/" rel="noreferrer" target="_blank">© Kartverket</a> · River layers: NVE · boundaries: NINA DMS (Kartverket data) · samples: NINAGEN.</p>
+        <p className="text-xs text-base-content/60">Bakgrunnskart og fylker: <a className="link link-hover" href="https://www.kartverket.no/" rel="noreferrer" target="_blank">© Kartverket</a> · Elvelag: NVE · prøver: NINAGEN.</p>
       </div>
     </article>
   );

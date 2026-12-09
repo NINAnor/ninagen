@@ -172,7 +172,7 @@ function mapAnalysisDateGap(row: DuckDBRow): AnalysisDateGapRecord {
 async function createDuckDBSession(): Promise<DuckDBSession> {
   const duckdb = await import("@duckdb/duckdb-wasm");
   const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
-  if (!bundle.mainWorker) throw new Error("DuckDB-WASM worker bundle is unavailable.");
+  if (!bundle.mainWorker) throw new Error("DuckDB-WASM-arbeideren er ikke tilgjengelig.");
 
   const workerUrl = URL.createObjectURL(new Blob(
     [`importScripts(${JSON.stringify(bundle.mainWorker)});`],
@@ -209,7 +209,7 @@ function getDuckDBSession() {
 
 async function fetchParquetFile(file: string) {
   const response = await fetch(`${dashboardDataBaseUrl}/${file}`);
-  if (!response.ok) throw new Error(`Could not load ${file} (${response.status}).`);
+  if (!response.ok) throw new Error(`Kunne ikke laste inn ${file} (HTTP ${response.status}).`);
   return new Uint8Array(await response.arrayBuffer());
 }
 
@@ -309,10 +309,10 @@ export async function fetchAvailableSampleTile(
   signal?: AbortSignal,
 ): Promise<ArrayBuffer> {
   if (!Number.isInteger(z) || z < 0 || z > 22 || !Number.isInteger(x) || !Number.isInteger(y)) {
-    throw new Error("Invalid sample tile coordinates.");
+    throw new Error("Ugyldige koordinater for kartflis.");
   }
   const tileCount = 2 ** z;
-  if (x < 0 || y < 0 || x >= tileCount || y >= tileCount) throw new Error("Sample tile is outside the zoom bounds.");
+  if (x < 0 || y < 0 || x >= tileCount || y >= tileCount) throw new Error("Kartflisen ligger utenfor zoomgrensene.");
 
   const session = await getDuckDBSession();
   await ensureDashboardTables(session);

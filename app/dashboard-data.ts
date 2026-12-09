@@ -79,7 +79,7 @@ export type DashboardSummary = {
 };
 
 export const unknownFilterValue = "__unknown__";
-export const numberFormat = new Intl.NumberFormat("en-GB");
+export const numberFormat = new Intl.NumberFormat("nb-NO");
 
 export function normalizeRegionName(value: string) {
   return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("nb-NO");
