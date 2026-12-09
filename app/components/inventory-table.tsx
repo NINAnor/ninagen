@@ -109,7 +109,7 @@ export function InventoryTable({ form, filters }: InventoryTableProps) {
   }
 
   return (
-    <section className="card card-border bg-base-100 shadow-sm mb-4" id="samples">
+    <section className="card card-border scroll-mt-24 bg-base-100 shadow-sm mb-4" id="samples">
       <div className="card-body p-0">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start justify-between gap-3"><div><h2 className="card-title text-base">Sample availability</h2><p className="text-sm text-base-content/60">Aggregated records matching your filters</p></div><span className="badge badge-ghost badge-sm">{numberFormat.format(records.length)} records</span></div>

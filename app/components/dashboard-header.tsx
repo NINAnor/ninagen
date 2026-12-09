@@ -4,7 +4,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function DashboardHeader() {
   return (
-    <header className="border-b border-base-300 bg-base-100 shadow-sm">
+    <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/95 shadow-sm backdrop-blur">
       <div className="navbar mx-auto w-full max-w-screen-2xl flex-wrap gap-2 px-4 sm:flex-nowrap sm:gap-4 sm:px-8">
         <a className="flex-none" href="#overview" aria-label="NINAGEN dashboard home">
           <Image

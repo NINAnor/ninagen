@@ -1,4 +1,4 @@
-import { Archive, Dna, MapPin, PawPrint } from "lucide-react";
+import { Boxes, Dna, MapPin, Microscope } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { filterAnalysisCounts, filterAvailableSamples, numberFormat, sumUnattributedAnalyses, summarizeDashboardData } from "../dashboard-data";
 import type { DashboardFilterValues } from "../dashboard-data";
@@ -32,25 +32,25 @@ export function SummaryMetrics({ filters }: SummaryMetricsProps) {
   return (
     <section className="stats stats-vertical lg:stats-horizontal w-full mb-4 border border-base-300 bg-base-100 shadow-sm" aria-label="Summary metrics">
       <div className="stat">
-        <div className="stat-figure text-primary"><Archive aria-hidden="true" /></div>
+        <div className="stat-figure"><span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Boxes aria-hidden="true" size={21} strokeWidth={1.8} /></span></div>
         <div className="stat-title">Available samples</div>
         <div className="stat-value text-primary">{numberFormat.format(totals.samples)}</div>
         <div className="stat-desc">Across {numberFormat.format(availableSamples.length)} grouped records</div>
       </div>
       <div className="stat">
-        <div className="stat-figure text-accent"><Dna aria-hidden="true" /></div>
+        <div className="stat-figure"><span className="flex size-11 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Microscope aria-hidden="true" size={21} strokeWidth={1.8} /></span></div>
         <div className="stat-title">Dated analyses</div>
         <div className="stat-value text-accent">{numberFormat.format(totals.analyses)}</div>
         <div className="stat-desc">{numberFormat.format(unattributedAnalyses)} unattributed · all years</div>
       </div>
       <div className="stat">
-        <div className="stat-figure text-secondary"><PawPrint aria-hidden="true" /></div>
+        <div className="stat-figure"><span className="flex size-11 items-center justify-center rounded-2xl bg-secondary/10 text-secondary"><Dna aria-hidden="true" size={21} strokeWidth={1.8} /></span></div>
         <div className="stat-title">Species</div>
         <div className="stat-value text-secondary">{totals.species.size}</div>
         <div className="stat-desc">In selected sample rows</div>
       </div>
       <div className="stat">
-        <div className="stat-figure text-info"><MapPin aria-hidden="true" /></div>
+        <div className="stat-figure"><span className="flex size-11 items-center justify-center rounded-2xl bg-info/10 text-info"><MapPin aria-hidden="true" size={21} strokeWidth={1.8} /></span></div>
         <div className="stat-title">Sampling locations</div>
         <div className="stat-value text-info">{totals.locations.size}</div>
         <div className="stat-desc">Distinct location codes</div>

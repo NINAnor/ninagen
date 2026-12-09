@@ -312,7 +312,6 @@ export function LocationMap({ filters }: LocationMapProps) {
             type: "symbol",
             source: "available-samples",
             "source-layer": "samples",
-            minzoom: 4,
             layout: {
               "icon-image": "sample-count-circle",
               "icon-size": 1.4,
@@ -331,7 +330,6 @@ export function LocationMap({ filters }: LocationMapProps) {
             type: "symbol",
             source: "available-samples",
             "source-layer": "samples",
-            minzoom: 4,
             layout: {
               "icon-image": ["get", "species_icon"],
               "icon-size": 0.95,
@@ -350,16 +348,42 @@ export function LocationMap({ filters }: LocationMapProps) {
             const feature = event.features?.[0];
             if (!feature) return;
             const properties = feature.properties ?? {};
+            const speciesName = String(properties.species ?? "Unknown species");
+            const locationName = String(properties.location ?? "Unknown location");
+            const sampleCount = Number(properties.sample_count).toLocaleString("en-GB");
             const content = document.createElement("div");
-            content.className = "flex flex-col gap-1 text-sm";
-            const species = document.createElement("strong");
-            species.textContent = String(properties.species ?? "Unknown species");
-            const location = document.createElement("span");
-            location.textContent = String(properties.location ?? "Unknown location");
-            const count = document.createElement("span");
-            count.textContent = `${Number(properties.sample_count).toLocaleString("en-GB")} available samples`;
-            content.append(species, location, count);
-            new maplibre.Popup({ closeButton: true, closeOnClick: true })
+            content.className = "min-w-56 max-w-64 p-4 text-secondary";
+            content.setAttribute("aria-label", `${speciesName} sample details`);
+
+            const eyebrow = document.createElement("p");
+            eyebrow.className = "mb-1 text-xs font-bold uppercase tracking-widest text-primary";
+            eyebrow.textContent = "Species";
+            const species = document.createElement("h3");
+            species.className = "break-words text-base font-bold leading-snug text-secondary";
+            species.textContent = speciesName;
+
+            const locationBlock = document.createElement("div");
+            locationBlock.className = "mt-3";
+            const locationLabel = document.createElement("p");
+            locationLabel.className = "text-xs text-base-content/60";
+            locationLabel.textContent = "Location";
+            const location = document.createElement("p");
+            location.className = "mt-0.5 break-words text-sm font-semibold text-secondary";
+            location.textContent = locationName;
+            locationBlock.append(locationLabel, location);
+
+            const count = document.createElement("div");
+            count.className = "mt-4";
+            const countValue = document.createElement("strong");
+            countValue.className = "block text-xl font-bold tabular-nums text-primary";
+            countValue.textContent = sampleCount;
+            const countLabel = document.createElement("span");
+            countLabel.className = "text-xs text-base-content/70";
+            countLabel.textContent = "available samples";
+            count.append(countLabel, countValue);
+
+            content.append(eyebrow, species, locationBlock, count);
+            new maplibre.Popup({ closeButton: true, closeOnClick: true, maxWidth: "300px", className: "sample-map-popup" })
               .setLngLat(event.lngLat)
               .setDOMContent(content)
               .addTo(map);
@@ -449,7 +473,7 @@ export function LocationMap({ filters }: LocationMapProps) {
           {mapError && <div className="alert alert-error alert-soft absolute bottom-3 left-3 right-3 z-10 text-sm">Map unavailable: {mapError}</div>}
         </div>
 
-        <p className="text-xs text-base-content/60">Base map: <a className="link link-hover" href="https://www.kartverket.no/" rel="noreferrer" target="_blank">© Kartverket</a> · River layers: NVE · boundaries: NINA DMS · samples: NINAGEN. Sample tiles are generated in-browser from EPSG:3857 centroid geometries.</p>
+        <p className="text-xs text-base-content/60">Base map: <a className="link link-hover" href="https://www.kartverket.no/" rel="noreferrer" target="_blank">© Kartverket</a> · River layers: NVE · boundaries: NINA DMS (Kartverket data) · samples: NINAGEN.</p>
       </div>
     </article>
   );
